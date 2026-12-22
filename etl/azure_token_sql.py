@@ -2,6 +2,7 @@ import pyodbc
 import pandas as pd
 import subprocess
 import json
+import os
 
 # Step 1: Get access token from Azure CLI
 token_raw = subprocess.check_output([
@@ -10,7 +11,7 @@ token_raw = subprocess.check_output([
 access_token = json.loads(token_raw)["accessToken"]
 
 # Step 2: Setup connection string
-server = "fleetserver1.database.windows.net"
+server = os.environ["SQL_SERVER"]  # for example myserver.database.windows.net
 database = "fleettelemetrydb"
 
 conn_str = (

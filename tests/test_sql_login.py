@@ -4,14 +4,14 @@ import pyodbc
 import pandas as pd
 
 # SQL Server connection info
-server = os.getenv("SQL_SERVER", "fleetserver2.database.windows.net")
+server = os.getenv("SQL_SERVER")
 database = os.getenv("SQL_DATABASE", "fleettelemetrydb")
-username = os.getenv("SQL_USER", "fleetadmin")
+username = os.getenv("SQL_USER")
 password = os.getenv("SQL_PASSWORD")
 driver = os.getenv("SQL_DRIVER", "{ODBC Driver 17 for SQL Server}")
 
-if not password:
-    raise RuntimeError("Missing SQL_PASSWORD environment variable.")
+if not all([server, username, password]):
+    raise RuntimeError("Missing required SQL env vars: SQL_SERVER, SQL_USER, SQL_PASSWORD")
 
 # Connection string
 conn_str = (
