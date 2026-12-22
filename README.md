@@ -1,130 +1,63 @@
 # Fleet Health Monitoring Dashboard
 
-A comprehensive dashboard solution for monitoring and analyzing vehicle fleet health data. This application provides real-time insights, predictive maintenance capabilities, and detailed analytics for fleet management.
+A Streamlit dashboard for vehicle telemetry stored in Azure SQL, with a separate script for fault classification and engine temperature forecasting.
 
-## 🌟 Features
+## What it does
 
-- **Real-time Telemetry Monitoring**: Track vehicle performance metrics in real-time
-- **Predictive Maintenance**: AI-powered predictions for potential maintenance needs
-- **Interactive Visualizations**: Dynamic charts and graphs for data analysis
-- **Azure SQL Integration**: Seamless connection with Azure SQL database
-- **Customizable Alerts**: Set up alerts for critical metrics and thresholds
+- **Dashboard** (`app/streamlit_app.py`): reads the `vehicle_telemetry` table, shows the number of vehicles, records and critical faults (`fault_code` 2), plots speed and engine temperature for a selected vehicle, and lists readings with engine temperature above 110 °C.
+- **Analysis** (`etl/ml_analysis.py`): trains an XGBoost classifier that predicts `fault_code` from speed, engine temperature and battery voltage, prints a classification report, and fits a Prophet forecast of engine temperature for vehicle `V001`. It runs on its own and is not part of the dashboard.
+- **Loading** (`etl/etl_upload_data.py`, `etl/etl_blob_to_sql.py`): upload telemetry to Azure SQL from a local CSV or from Azure Blob Storage.
 
-## 🛠️ Technical Stack
+Sample data is in `data/telemetry_data.csv`.
 
-- **Frontend**: Streamlit
-- **Backend**: Python
-- **Database**: Azure SQL
-- **Data Processing**: Pandas, NumPy
-- **Visualization**: Plotly, Matplotlib
-- **Machine Learning**: Scikit-learn
+![Dashboard Screenshot](screenshots/1.png)
 
-## 📋 Prerequisites
+## Prerequisites
 
-- Python 3.8 or higher
-- Azure SQL database credentials
-- Git
+- Python 3
+- An Azure SQL database
+- ODBC Driver 17 for SQL Server
 
-## 🚀 Setup Instructions
+## Setup
 
-1. **Clone the Repository**
+1. **Clone the repository**
    ```bash
-   git clone [repository-url]
-   cd fleet_health_monitoring
+   git clone https://github.com/JafarBanar/Fleet-Health-Monitoring-Predictive-Maintenance.git
+   cd Fleet-Health-Monitoring-Predictive-Maintenance
    ```
 
-2. **Create Virtual Environment**
+2. **Create a virtual environment**
    ```bash
    python -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-3. **Install Dependencies**
+3. **Install dependencies**
    ```bash
-   pip install -r requirements.txt
+   pip install -r requirements.txt python-dotenv
    ```
+   The scripts in `etl/` also need packages that are not in `requirements.txt`, such as `sqlalchemy`, `xgboost`, `scikit-learn`, `prophet` and `azure-storage-blob`.
 
-4. **Configure Environment Variables**
-   Create a `.env` file in the root directory with:
-   ```
-   AZURE_SQL_CONNECTION_STRING=your_connection_string
-   ```
+4. **Configure environment variables**
+   Copy `.env.example` to `.env` and fill in your values. The dashboard reads `SQL_SERVER`, `SQL_USER` and `SQL_PASSWORD` from it; the database name `fleettelemetrydb` is set in the code. The `etl/` scripts do not load `.env`, so export the variables in your shell before running them.
 
-5. **Run the Application**
+5. **Run the dashboard**
    ```bash
    streamlit run app/streamlit_app.py
    ```
+   It is served at `http://localhost:8502` (set in `.streamlit/config.toml`).
 
-## 📁 Project Structure
+## Project structure
 
 ```
-fleet_health_monitoring/
-├── app/                    # Main application code
-│   ├── streamlit_app.py    # Streamlit dashboard
-│   └── utils/             # Utility functions
-├── etl/                   # Data processing scripts
-│   ├── data_loader.py     # Data loading utilities
-│   └── data_simulator.py  # Data simulation tools
-├── data/                  # Data storage
-│   ├── raw/              # Raw data files
-│   └── processed/        # Processed data files
-├── tests/                # Test suite
-│   ├── unit/            # Unit tests
-│   └── integration/     # Integration tests
-└── requirements.txt      # Project dependencies
+app/streamlit_app.py    Streamlit dashboard
+etl/                    Upload, analysis and Azure token login scripts
+data/                   Sample telemetry CSV
+tests/                  SQL login connection check
+screenshots/            Dashboard screenshot
+requirements.txt        Dashboard dependencies
 ```
 
-## 📸 Dashboard Preview
+## License
 
-![Dashboard Screenshot](screenshots/1.png)
-
-## 🚀 Deployment
-
-### Local Deployment
-1. Follow the setup instructions above
-2. Run the application using `streamlit run app/streamlit_app.py`
-3. Access the dashboard at `http://localhost:8501`
-
-### Streamlit Cloud Deployment
-1. Fork this repository to your GitHub account
-2. Visit [streamlit.io/cloud](https://streamlit.io/cloud)
-3. Click "New app" and connect your repository
-4. Set the main file path to: `app/streamlit_app.py`
-5. Configure environment variables in the Streamlit Cloud dashboard
-6. Deploy and access your dashboard
-
-## 🔧 Configuration
-
-The application can be configured through:
-- Environment variables
-- `.streamlit/config.toml` for Streamlit-specific settings
-- Azure SQL connection settings
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👥 Support
-
-For support, please:
-1. Check the [documentation](docs/)
-2. Open an issue in the repository
-3. Contact the maintainers
-
-## 🔄 Updates
-
-Stay updated with the latest changes by:
-- Watching the repository
-- Following the release notes
-- Checking the changelog
-
-
-
+MIT, see [LICENSE](LICENSE).
